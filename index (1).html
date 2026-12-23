@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Temperament Blend Test</title>
+<meta name="claude:search" content="A 24-scenario personality quiz on the four classic temperaments (Sanguine, Choleric, Melancholic, Phlegmatic), inspired by Tim LaHaye's Spirit-Controlled Temperament. Shows a predominant temperament, a percentage breakdown, the blend (one of 12), and exports a result card as an image.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf7f2;--card:#fff;--tx:#241f1a;--mut:#6d655c;--bd:#e4ddd2;--ac:#5b3f8c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140f;--card:#221e18;--tx:#f1ebe0;--mut:#a79e90;--bd:#3a342b;--ac:#b79df0}}
+:root[data-theme="dark"]{--bg:#17140f;--card:#221e18;--tx:#f1ebe0;--mut:#a79e90;--bd:#3a342b;--ac:#b79df0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Georgia,'Times New Roman',serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:28px;line-height:1.15;margin:8px 0}h2{font-size:20px;margin:24px 0 8px}
+.mut{color:var(--mut);font-size:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:14px 0}
+button,input{font:inherit}textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:8px 0;font:inherit}input[type=text]{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:10px 0}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;font-weight:bold}
+:root:not([data-theme="light"]) .btn{color:#17140f}
+.btn.alt{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:8px 0;cursor:pointer}
+.opt:active,.opt.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--bg))}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%}
+.row{display:flex;justify-content:space-between;font-weight:bold}.prog{height:6px;background:var(--bd);border-radius:3px}.prog i{display:block;height:100%;background:var(--ac);border-radius:3px;transition:width .3s}
+.gap{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}img.res{width:100%;border-radius:12px;margin-top:12px}
+</style></head><body><main id="app"></main>
+<script>
+const T={S:{n:"Sanguine",c:"#E8A317",core:"warm, outgoing and enthusiastic",inf:"a lively, people-loving spark",weak:"can be undisciplined, talkative and inconsistent"},
+C:{n:"Choleric",c:"#C0392B",core:"driven, decisive and goal-oriented",inf:"a bold, take-charge drive",weak:"can be impatient, stubborn and quick to anger"},
+M:{n:"Melancholic",c:"#2E5E9E",core:"thoughtful, deep and detail-minded",inf:"a careful, perfectionist depth",weak:"can be moody, critical and prone to worry"},
+P:{n:"Phlegmatic",c:"#3E8E5A",core:"calm, steady and peace-loving",inf:"a calm, dependable steadiness",weak:"can be indecisive, unmotivated and resistant to change"}};
+// each question: [S,C,M,P]
+const Q=[["You walk into a gathering where you barely know anyone. What do you do?", "Jump in, introduce myself and start conversations", "Look for the key people and figure out what's going on", "Find a quiet spot and observe until I feel comfortable", "Settle somewhere comfortable and let people come to me"], ["The host suddenly asks for someone to volunteer and lead a program. Do you take the call?", "Yes, gladly. It sounds fun and I'll figure it out", "Yes, and I start assigning roles right away", "Only if I can prepare properly first", "Probably not. I'd let someone else step up"], ["Plans change at the last minute for an event you had prepared for. How do you react?", "Roll with it, excited for something different", "Take control and reorganize quickly", "Feel unsettled and need time to rework the details", "Accept it calmly, it will work out"], ["A friend criticizes your work in front of other people. What happens inside and outside?", "I feel embarrassed, then laugh it off soon after", "I defend myself firmly on the spot", "I say little but replay it for days", "I stay quiet and avoid making a scene"], ["You're given a big project with a deadline two weeks away. How do you approach it?", "Start with great energy, then need reminders to keep going", "Make a plan and push until it's done, probably early", "Research thoroughly, plan every step, and worry it won't be perfect", "Work steadily at my own pace, finishing near the deadline"], ["Two friends are arguing and both look at you. What do you do?", "Crack a joke to lighten the mood", "Tell them what's right and settle it", "Listen carefully to work out who is actually right", "Calm both and try to keep the peace"], ["A group of friends can't decide where to eat. What's your role?", "Suggest somewhere fun and spontaneous", "Pick a place and announce we're going", "Check the options, reviews and prices first", "Say \"anywhere is fine with me\""], ["Someone you don't particularly like is praised in front of you. How do you respond?", "Congratulate them, and I've moved on a minute later", "Feel competitive and think about how to do better", "Quietly feel resentful or analyze why they got the praise", "Not bother about it much"], ["You have a completely free weekend with nothing planned. What do you do?", "Call people and find something happening", "Take on a project or goal and get it done", "Enjoy quiet time reading, creating or thinking", "Rest and relax at home"], ["You realize you made a serious mistake at work. What's your first reaction?", "Admit it with a laugh and an explanation", "Fix it fast, and point out what led to it", "Blame myself harshly and dwell on it", "Stay calm and trust it will be sorted out"], ["You're asked to speak in front of a crowd with no notice. How do you feel and act?", "I enjoy it and tell stories", "I speak boldly and directly", "I feel nervous and wish I had prepared", "I keep it short and calm, and would rather not"], ["A new person joins your group and is struggling to fit in. What do you do?", "Befriend them quickly and introduce them around", "Give them a role so they can contribute", "Notice quietly and offer help one-on-one later", "Welcome them gently and let them settle in"], ["You're running late for an important appointment. What goes through your mind?", "Not too worried, this happens to me often", "Frustrated and speeding up, I hate delays", "This rarely happens, I normally plan to arrive early", "Not stressed, they will understand"], ["Someone offers you an exciting but risky opportunity. How do you respond?", "Say yes right away, I'm excited", "Evaluate quickly and take it if it advances my goals", "Analyze every risk before deciding", "Hesitate and prefer to stay with what I know"], ["A routine you're used to is being changed by the group. What's your attitude?", "Excited for the variety", "Fine if it improves results, otherwise I challenge it", "I resist until I understand the reasons", "I prefer the old way and adapt slowly"], ["A friend comes to you in tears with a serious problem. How do you respond?", "Hug them, comfort them, maybe cry with them", "Offer solutions and tell them what to do", "Listen deeply and think about how to really help", "Sit with them calmly and listen"], ["In a group task, you notice others doing something the wrong way. What do you do?", "Mention it lightly and not dwell on it", "Correct them and take over if needed", "Quietly redo it or point out the details", "Let it go to avoid friction"], ["At the end of a long day, you reflect on how it went. What stands out?", "The fun moments, and I forget the annoying ones", "What I accomplished", "What went wrong and could be improved", "Feeling okay, with nothing much to dwell on"], ["Someone who wronged you apologizes. How do you handle it?", "Forgive quickly and move on", "Forgive but make it clear it must not happen again", "Forgive slowly and remember it for a long time", "Forgive easily and avoid bringing it up again"], ["You are put in charge of a group effort. What is your leadership style?", "Motivate people with enthusiasm", "Direct firmly and drive results", "Set high standards and check the details", "Stay calm and listen to everyone"], ["You're asked to tell a group about yourself. How do you do it?", "Talk a lot, lively and animated", "Briefly, focused on my goals", "Reserved, careful about what I share", "Short and modest"], ["A visitor arrives unexpectedly while you have plans. How do you feel?", "Delighted, the more the merrier", "Annoyed unless the visit is useful", "Uncomfortable if I'm unprepared", "Welcome them without fuss"], ["You have time alone to improve something about yourself. How do you go about it?", "Start many ideas with excitement", "Set clear goals and drive hard", "Make a detailed plan and strive for perfection", "Think about it and take small steps eventually"], ["You face a hard decision with serious consequences. What do you do?", "Follow my heart", "Decide quickly and own it", "Weigh pros and cons for a long time", "Delay and hope it resolves itself"]];
+const K=["S","C","M","P"];
+const app=document.getElementById("app");let name="",i=0,ans=[],order=[];
+function shuf(a){a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function start(){order=Q.map(()=>shuf([0,1,2,3]));ans=[];i=0;intro()}
+function intro(){app.innerHTML=`<p class="mut">Inspired by <i>Spirit-Controlled Temperament</i> by Tim LaHaye</p><h1>Discover Your Temperament Blend</h1>
+<p>Answer 24 real-life scenarios by choosing what you would <b>most likely do</b>. If none fits, you can describe your own response and then pick the closest option. You'll see your predominant temperament, your full percentage breakdown, your blend, and a shareable result card.</p>
+<div class="card"><label>Your name (for the result card)</label><input type="text" id="nm" placeholder="e.g. Ada" maxlength="40">
+<button class="btn" id="go">Begin</button></div><p class="mut">Answer as you really are, not as you'd like to be. This is a self-reflection tool, not an official or clinical assessment, and is not affiliated with the book's author or publisher.</p>`;
+document.getElementById("go").onclick=()=>{name=document.getElementById("nm").value.trim();show()}}
+function show(){if(i>=Q.length)return result();
+const o=order[i];app.innerHTML=`<div class="prog"><i style="width:${i/Q.length*100}%"></i></div><p class="mut">Scenario ${i+1} of ${Q.length}</p><h2>${Q[i][0]}</h2><p class="mut" id="hint">Choose what you would most likely do.</p><div id="o"></div>
+<button class="opt" id="oth">✍️ None of these. I'd do something else</button>
+<div id="ob" hidden><textarea id="tx" rows="3" maxlength="300" placeholder="Type what you would most likely do..."></textarea><button class="btn" id="sb">Submit my answer</button><p class="mut" id="st"></p></div>
+<div class="gap">${i?'<button class="btn alt" id="bk">Back</button>':''}</div>`;
+const box=document.getElementById("o");
+function opts(){box.innerHTML="";o.forEach(idx=>{const b=document.createElement("button");b.className="opt"+(ans[i]===idx?" sel":"");b.textContent=Q[i][idx+1];b.onclick=()=>{ans[i]=idx;i++;show()};box.appendChild(b)})}
+opts();
+document.getElementById("oth").onclick=()=>{document.getElementById("ob").hidden=false;document.getElementById("oth").hidden=true;document.getElementById("tx").focus()};
+document.getElementById("sb").onclick=async()=>{const t=document.getElementById("tx").value.trim();if(!t)return;const st=document.getElementById("st"),sb=document.getElementById("sb");sb.disabled=true;st.textContent="Reading your answer...";
+const k=await classify(t,i);if(k){ans[i]=K.indexOf(k);i++;show()}else{document.getElementById("ob").hidden=true;box.innerHTML="";document.getElementById("hint").textContent="Thanks for sharing that. Now tap the option closest to what you'd do, so it can be counted.";opts()}};
+const bk=document.getElementById("bk");if(bk)bk.onclick=()=>{i--;show()}}
+async function classify(t,q){return null}
+function dl(n,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},1500)}
+function calc(){const c=[0,0,0,0];ans.forEach(a=>c[a]++);const tot=ans.length;
+let p=c.map(x=>Math.round(x/tot*100));const d=100-p.reduce((a,b)=>a+b,0);const mx=c.indexOf(Math.max(...c));p[mx]+=d;
+const r=K.map((k,j)=>({k,p:p[j],c:c[j]})).sort((a,b)=>b.p-a.p||b.c-a.c);return r}
+let R,png=null;
+function blend(r){const a=T[r[0].k],b=T[r[1].k];
+if(r[0].p-r[1].p>=30)return{title:a.n+" (strongly predominant)",txt:`You are clearly ${a.core}. With a secondary pull toward ${b.n.toLowerCase()}, you are also shaped by ${b.inf}.`};
+return{title:`${a.n}-${b.n} blend`,txt:`Your core is ${a.core}, coloured by ${b.inf} from your ${b.n.toLowerCase()} side. Watch for tendencies where you ${a.weak.replace("can be","are prone to being")}.`}}
+function result(){R=calc();const b=blend(R),top=T[R[0].k];
+const who=name?name+", you are":"You are";
+app.innerHTML=`<p class="mut">Spirit-Controlled Temperament · Blend Test</p><h1>${who} predominantly ${top.n}</h1>
+<div class="card" style="border-left:6px solid ${top.c}"><div class="mut">Your blend</div><h2 style="margin:4px 0">${b.title}</h2><p>${b.txt}</p>
+<p class="mut">Common weakness to watch: ${top.weak}.</p></div>
+<h2>Your full temperament breakdown</h2><div class="card">${R.map(x=>`<div class="row"><span>${T[x.k].n}</span><span>${x.p}%</span></div><div class="bar"><i style="width:${x.p}%;background:${T[x.k].c}"></i></div>`).join("")}</div>
+<div class="gap"><button class="btn" id="dl">Save result image</button><button class="btn alt" id="rp">Save report (.html)</button><button class="btn alt" id="re">Retake</button></div><div id="img"></div>
+<p class="mut">Temperaments are tendencies, not boxes. A self-test like this is a starting point for reflection, and a trusted friend's view may add helpful perspective.</p>`;
+document.getElementById("re").onclick=start;
+document.getElementById("dl").onclick=saveImg;document.getElementById("rp").onclick=saveRep}
+function wrap(ctx,t,x,y,w,lh){const ws=t.split(" ");let l="";for(const w2 of ws){if(ctx.measureText(l+w2).width>w){ctx.fillText(l,x,y);y+=lh;l=w2+" "}else l+=w2+" "}ctx.fillText(l,x,y);return y+lh}
+function card(){const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const x=cv.getContext("2d");const top=T[R[0].k],b=blend(R);
+x.fillStyle="#faf7f2";x.fillRect(0,0,1080,1350);x.fillStyle=top.c;x.fillRect(0,0,1080,18);
+x.fillStyle="#6d655c";x.font="30px Georgia,serif";x.fillText("Spirit-Controlled Temperament · Blend Test",70,100);
+x.fillStyle="#241f1a";x.font="bold 40px Georgia,serif";x.fillText(name?name+" is predominantly":"Predominantly",70,190);
+x.fillStyle=top.c;x.font="bold 100px Georgia,serif";x.fillText(top.n,70,300);
+x.fillStyle="#241f1a";x.font="bold 40px Georgia,serif";x.fillText(b.title,70,380);
+x.fillStyle="#6d655c";x.font="30px Georgia,serif";let y=wrap(x,b.txt,70,440,940,44);
+y=Math.max(y+40,640);
+R.forEach(r=>{x.fillStyle="#241f1a";x.font="bold 36px Georgia,serif";x.fillText(T[r.k].n,70,y);x.textAlign="right";x.fillText(r.p+"%",1010,y);x.textAlign="left";
+x.fillStyle="#e4ddd2";x.fillRect(70,y+18,940,26);x.fillStyle=T[r.k].c;x.fillRect(70,y+18,940*r.p/100,26);y+=100});
+x.fillStyle="#6d655c";x.font="26px Georgia,serif";x.fillText("Based on a self-assessment inspired by Tim LaHaye's Spirit-Controlled Temperament",70,1290);return cv}
+function saveImg(){const cv=card();const url=cv.toDataURL("image/png");
+document.getElementById("img").innerHTML=`<img class="res" src="${url}" alt="Your result card"><p class="mut">If the download doesn't start, press and hold the image to save it.</p>`;
+cv.toBlob(bl=>dl("my-temperament-result.png",bl))}
+async function saveRep(){const top=T[R[0].k],b=blend(R);
+const h=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Temperament Result</title><style>body{font:16px/1.6 Georgia,serif;max-width:640px;margin:30px auto;padding:0 16px;color:#241f1a}.b{height:14px;background:#e4ddd2;border-radius:7px;margin:4px 0 14px}.b i{display:block;height:100%;border-radius:7px}.r{display:flex;justify-content:space-between;font-weight:bold}</style></head><body>
+<p>Temperament Blend Test · inspired by <i>Spirit-Controlled Temperament</i> by Tim LaHaye</p><h1>${name?name.replace(/[<>&]/g,""):"My result"}: predominantly <span style="color:${top.c}">${top.n}</span></h1>
+<h2>${b.title}</h2><p>${b.txt}</p><h3>Breakdown</h3>${R.map(x=>`<div class="r"><span>${T[x.k].n}</span><span>${x.p}%</span></div><div class="b"><i style="width:${x.p}%;background:${T[x.k].c}"></i></div>`).join("")}
+<p><small>A self-assessment for reflection, not a clinical tool.</small></p></body></html>`;
+dl("my-temperament-report.html",new Blob([h],{type:"text/html"}))}
+start();
+</script></body></html>
